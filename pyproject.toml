@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "twwrf-modern"
+version = "0.1.0"
+description = "Validated climate grid mapping and regional masks"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "xarray>=2023.1", "pandas>=1.5", "openpyxl>=3.1", "netCDF4>=1.6"]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
