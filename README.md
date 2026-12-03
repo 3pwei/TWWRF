@@ -1,56 +1,62 @@
 # Climate Data Regridding & Spatial Processing (TWWRF)
 
-Python utilities for mapping ERA5 climate data onto WRF-style regional grids and applying Taiwan administrative-area masks.
+A historical climate-data research utility with a modern Python implementation for mapping rectilinear ERA5 coordinates to regional WRF-style grids.
 
-## Overview
+## Highlights
 
-ERA5 commonly uses one-dimensional latitude and longitude coordinates, while regional model grids may use two-dimensional coordinate arrays. This historical module addresses the coordinate-mapping problem and provides utilities for selecting regional subsets.
-
-## Technical highlights
-
-- NetCDF input processing with Xarray.
-- Nearest-neighbor selection among surrounding ERA5 grid points for each target location.
-- Time-dependent array transformation into the target grid shape.
-- Administrative-area masks for 19 Taiwan regions using an Excel grid lookup.
-- NumPy array operations and Pandas-based metadata ingestion.
-
-## Workflow
+- Reusable nearest-neighbor coordinate indices instead of repeated time-step searches.
+- Vectorized mapping over leading dimensions, including time.
+- Explicit validation of coordinates, grid dimensions and regional lookup tables.
+- Xarray NetCDF adapter and synthetic, credential-free examples.
+- English API documentation, regression-oriented tests and a reproducible benchmark harness.
 
 ```mermaid
 flowchart TD
- A[ERA5 source grid and variable] --> C[Nearest-neighbor grid mapping]
- B[WRF target coordinates] --> C
- C --> D[Time by Y by X array]
- E[Administrative-area lookup] --> F[Regional masks]
- D --> G[Regional data subsets]
- F --> G
+ A[Source latitude and longitude] --> C[Build reusable indices]
+ B[Target coordinate grid] --> C
+ C --> D[Vectorized array mapping]
+ E[Source variable] --> D
+ D --> F[Mapped regional grid]
+ G[Region lookup] --> H[Boolean regional masks]
 ```
 
-## Repository structure and API
+## Quick start
+
+Python 3.10 or later:
+
+```bash
+python -m pip install -e ".[test]"
+python examples/demo.py
+python -m pytest
+python benchmarks/compare.py
+```
+
+```python
+from twwrf_modern import regrid_file
+
+mapped = regrid_file("era5.nc", "wrf_grid.nc", "variable_name")
+```
+
+Use authorized compatible NetCDF files; the source variable needs latitude and longitude dimensions, and the target needs two-dimensional nav_lat and nav_lon coordinates.
+
+## Project structure
 
 | Path | Purpose |
 | --- | --- |
-| [TWWRF/Process.py](TWWRF/Process.py) | Regridding and regional mask functions |
-| [TWWRF/WRF_TW_County_grid_T97.xlsx](TWWRF/WRF_TW_County_grid_T97.xlsx) | Historical grid-to-region lookup |
+| [src/twwrf_modern/](src/twwrf_modern/) | Modern implementation |
+| [tests/](tests/) | Synthetic correctness tests |
+| [examples/](examples/) | Runnable demonstration |
+| [benchmarks/](benchmarks/) | Repeated-search comparison |
+| [TWWRF/Process.py](TWWRF/Process.py) | Unmodified original research code |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Algorithm and design decisions |
+| [docs/BENCHMARKS.md](docs/BENCHMARKS.md) | Benchmark methodology |
+| [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md) | Data provenance and constraints |
 
-The historical API can be imported from the repository root:
+## Historical and modern implementations
 
-```python
-from TWWRF.Process import era2wrf
+The original research code is preserved at its original path. The 2026 modernization is a separate API, not a drop-in replacement. It accepts exact grid edges, rejects extrapolation, uses an explicit tie rule and returns boolean regional masks. It does not implement spherical distance, longitude wrapping or distributed execution. The historical Excel lookup and source data require permission checks before reuse.
 
-# Replace paths and variable with compatible, authorized inputs.
-mapped = era2wrf("era5.nc", "wrf_grid.nc", "variable_name")
-```
-
-The source dataset must contain latitude, longitude and a compatible time-dependent variable. The target must expose nav_lat, nav_lon, x and y. Regional mask functions additionally expect the Excel lookup in the current working directory.
-
-## Dependencies and status
-
-The original environment specified Python 3.6 or later, NumPy, Xarray and Pandas. NetCDF and Excel readers may be required. Modern dependency compatibility and the example above have not been runtime-verified.
-
-This is a historical research utility. Coordinate ordering, domain boundaries and fixed mask dimensions need validation. The implementation repeats spatial searches for each time step; precomputed mapping and vectorization are potential improvements, not implemented benchmarks.
-
-Check dataset provenance and permissions before redistribution or reuse.
+Automated validation is configured in GitHub Actions. No real-data reproduction or measured performance improvement is claimed until verified.
 
 ## Author
 
